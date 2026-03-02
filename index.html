@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>編劇概談 - 專業互動學習網</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f1f5f9;
+            scroll-behavior: smooth;
+        }
+
+        /* 翻轉卡片特效 */
+        .flip-card {
+            background-color: transparent;
+            height: 280px;
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-radius: 1rem;
+        }
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+        .flip-card-front {
+            background-color: #ffffff;
+            color: #0d9488;
+            border: 1px solid #e2e8f0;
+        }
+        .flip-card-back {
+            background-color: #0d9488;
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        /* 劇本範例風格 */
+        .script-sample {
+            font-family: "Courier New", Courier, monospace;
+            background-color: #fdfdfd;
+            border: 1px solid #e5e7eb;
+            line-height: 1.6;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(to right, #0d9488, #db2777);
+        }
+
+        .step-active {
+            border-color: #0d9488;
+            background-color: #f0fdfa;
+            color: #0d9488;
+        }
+        
+        /* 載入提示樣式 */
+        .loading {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 10px;
+            z-index: 9999;
+        }
+        
+        /* 錯誤提示樣式 */
+        .error-feedback {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: #fee2e2;
+            color: #b91c1c;
+            border-radius: 0.5rem;
+            font-weight: bold;
+        }
+        
+        /* 匯出按鈕樣式 */
+        .export-btn {
+            margin-top: 1rem;
+            width: 100%;
+            padding: 1rem;
+            background-color: #0d9488;
+            color: white;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+        .export-btn:hover {
+            background-color: #0f766e;
+        }
+
+        /* 重點提示框 */
+        .warning-box {
+            background-color: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 1.5rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+            margin: 1.5rem 0;
+        }
+        .warning-box p {
+            color: #92400e;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+    <!-- 載入提示 -->
+    <div id="loading" class="loading">正在生成檔案，請稍候...</div>
+    <!-- 導覽列 -->
+    <nav class="fixed top-0 w-full bg-white/80 backdrop-blur-md shadow-sm z-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <a href="#" class="text-2xl font-black text-teal-700 flex items-center gap-2">
+                    <i class="fa-solid fa-feather-pointed"></i> 編劇概談
+                </a>
+                <div class="hidden md:flex space-x-8 font-medium">
+                    <a href="#basics" class="hover:text-teal-600 transition-colors">基本觀念</a>
+                    <a href="#career" class="hover:text-teal-600 transition-colors">入行途徑</a>
+                    <a href="#types" class="hover:text-teal-600 transition-colors">劇本種類</a>
+                    <a href="#writing" class="hover:text-teal-600 transition-colors">寫作原則</a>
+                    <a href="#exercise" class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700">實戰練習</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 英雄區塊 -->
+    <header class="pt-32 pb-20 px-4 bg-white border-b border-slate-200 relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-teal-50 rounded-full blur-3xl opacity-50"></div>
+        <div class="max-w-5xl mx-auto text-center relative z-10">
+            <h1 class="text-5xl md:text-7xl font-black mb-8 tracking-tight">
+                編劇概談<span class="text-gradient">故事創作全攻略</span>
+            </h1>
+            <p class="text-xl text-slate-500 mb-10 max-w-3xl mx-auto leading-relaxed">
+                從編劇的核心定位、劇本分類到寫作原則，完整掌握影視劇本創作的基礎知識與實戰技巧
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#basics" class="px-8 py-4 bg-slate-900 text-white rounded-full font-bold hover:bg-black transition-all">立即開始學習</a>
+                <a href="#exercise" class="px-8 py-4 bg-white text-slate-900 border-2 border-slate-200 rounded-full font-bold hover:bg-slate-50 transition-all">前往實戰練習</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 模組 1：基本觀念與核心定位 -->
+    <section id="basics" class="py-24 px-4 max-w-7xl mx-auto">
+        <div class="text-center mb-16">
+            <span class="text-teal-600 font-bold tracking-widest uppercase text-sm mb-4 block">Section 01</span>
+            <h2 class="text-4xl font-black mb-4">一些基本觀念</h2>
+            <p class="text-slate-500 max-w-2xl mx-auto">認識編劇的定位、工作內容與必備能力，建立對編劇工作的完整認知</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center mb-20">
+            <div>
+                <h3 class="text-3xl font-bold mb-6">編劇是幹嘛的？</h3>
+                <div class="space-y-6">
+                    <p class="leading-relaxed text-slate-700">
+                        編劇(Screenwriter)，又稱編劇家、腳本家，是通過文字創作出劇本的作者，其往往是電影、電視劇集的故事源頭。
+                    </p>
+                    <p class="leading-relaxed text-slate-700">
+                        編劇為影視製作（狹義，廣義的話包含的更多）核心與靈魂。不僅故事要靠他，劇本要靠他，演員對白都要靠他。
+                    </p>
+                    <div class="bg-teal-50 p-6 rounded-xl">
+                        <h4 class="font-bold text-teal-800 mb-3">編劇的核心工作內容</h4>
+                        <ul class="space-y-3">
+                            <li class="flex gap-3">
+                                <i class="fa-solid fa-check-circle text-teal-600 mt-1"></i>
+                                <span>設計情節、塑造角色、編排對白及場景描述</span>
+                            </li>
+                            <li class="flex gap-3">
+                                <i class="fa-solid fa-check-circle text-teal-600 mt-1"></i>
+                                <span>拍攝前與導演（產出作品）及製片人（統籌工作、預算分配、控管成本）合作修改劇本</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 gap-4">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center font-bold text-xl">1</div>
+                        <h4 class="text-xl font-bold">創意發想</h4>
+                    </div>
+                    <p class="text-slate-600">構思獨特故事、發展角色設定與世界觀（背景設定）。</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-pink-100 text-pink-600 rounded-full flex items-center justify-center font-bold text-xl">2</div>
+                        <h4 class="text-xl font-bold">結構搭建</h4>
+                    </div>
+                    <p class="text-slate-600">安排劇本的起承轉合，控制情節節奏（笑點、哭點、刺激點）。</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center font-bold text-xl">3</div>
+                        <h4 class="text-xl font-bold">劇本撰寫</h4>
+                    </div>
+                    <p class="text-slate-600">撰寫場景、描寫角色的動作指示與生動對白。</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-xl">4</div>
+                        <h4 class="text-xl font-bold">修改與協作</h4>
+                    </div>
+                    <p class="text-slate-600">根據製片、導演反饋進行劇本修訂（有些問題要等實際拍攝才看得出來）。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-20">
+            <h3 class="text-3xl font-bold mb-8 text-center">編劇的地位</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="text-4xl text-teal-600 mb-4"><i class="fa-solid fa-map-marked-alt"></i></div>
+                    <h4 class="text-xl font-bold mb-3">日本影視界</h4>
+                    <p class="text-slate-600">整個劇集或電影的主軸往往是編劇（腳本家），相反導演（監督）的地位較次。</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="text-4xl text-blue-600 mb-4"><i class="fa-solid fa-scale-balanced"></i></div>
+                    <h4 class="text-xl font-bold mb-3">美國影視界</h4>
+                    <p class="text-slate-600">編劇年薪普遍不低，更有專門的工會組織為編劇爭取權益與勞動保障。</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="text-4xl text-amber-600 mb-4"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <h4 class="text-xl font-bold mb-3">華人兩岸三地</h4>
+                    <p class="text-slate-600">編劇受重視程度並不高，待遇也是最低的。常有作品未經同意被隨意更改，也存在大牌編劇人脈綁架創作品質的狀況。</p>
+                </div>
+            </div>
+            <div class="warning-box mt-8">
+                <p class="font-bold mb-2">重要提醒</p>
+                <p>想從事編劇工作的同學最好不要太過理想化，不然很容易失望。</p>
+            </div>
+        </div>
+
+        <div class="mb-10">
+            <h3 class="text-3xl font-bold mb-8 text-center">編劇的必備能力與特質</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <h4 class="text-xl font-bold mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-heart-pulse text-teal-600"></i>
+                        說故事的能力
+                    </h4>
+                    <p class="text-slate-600">精確掌握角色心理與情感變化，具備心理層面的剖析與分析能力。</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <h4 class="text-xl font-bold mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-pen-fancy text-pink-600"></i>
+                        文字敏感度
+                    </h4>
+                    <p class="text-slate-600">具備專業、流暢的文筆，熟悉劇本格式，能用簡單的語言表達複雜的情節。</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <h4 class="text-xl font-bold mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-handshake text-amber-600"></i>
+                        抗壓與溝通
+                    </h4>
+                    <p class="text-slate-600">能接受意見並快速修稿，善於與人協作。劇本一定會被修改，核心是要改得皆大歡喜。</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <h4 class="text-xl font-bold mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-blue-600"></i>
+                        市場敏感度
+                    </h4>
+                    <p class="text-slate-600">關注時事、網路迷因，了解受眾喜好。要養成多讀、多看、多觀察的習慣。</p>
+                </div>
+            </div>
+            <div class="bg-slate-50 p-6 rounded-xl mt-8 text-center">
+                <p class="text-lg font-bold text-slate-800 mb-2">就算不是科班出身也可以當編劇</p>
+                <p class="text-slate-600">反過來說，你的專業背景對編劇工作還能增加其專業度（例如醫療背景出身的寫醫療劇）。就算你不當編劇，以上這些能力對你往後的發展也會很有幫助。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 模組 2：入行途徑 -->
+    <section id="career" class="py-24 bg-slate-900 text-white overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16">
+                <span class="text-teal-400 font-bold tracking-widest uppercase text-sm mb-4 block">Section 02</span>
+                <h2 class="text-4xl font-black mb-4">如何入行？</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">編劇入行的常見途徑與現實提醒</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700">
+                    <div class="w-16 h-16 bg-teal-500/20 text-teal-400 rounded-full flex items-center justify-center text-2xl mb-6">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <h4 class="text-xl font-bold mb-3">相關科系</h4>
+                    <p class="text-slate-300">電影、戲劇、文學等影視相關科系畢業，是最常見的入行基礎。</p>
+                </div>
+                <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700">
+                    <div class="w-16 h-16 bg-pink-500/20 text-pink-400 rounded-full flex items-center justify-center text-2xl mb-6">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <h4 class="text-xl font-bold mb-3">民間培訓班</h4>
+                    <p class="text-slate-300">報名電視台、專業編劇班、線上課程（如華視訓練中心），但學費不便宜，結訓後也很難保證有工作可接。</p>
+                </div>
+                <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700">
+                    <div class="w-16 h-16 bg-amber-500/20 text-amber-400 rounded-full flex items-center justify-center text-2xl mb-6">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h4 class="text-xl font-bold mb-3">參加比賽</h4>
+                    <p class="text-slate-300">參加教育部或文化部優良劇本獎等競賽，提升業內知名度。但就算得了獎，沒人演出你的作品、沒出版社幫你出版劇本也沒用。</p>
+                </div>
+                <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700">
+                    <div class="w-16 h-16 bg-blue-500/20 text-blue-400 rounded-full flex items-center justify-center text-2xl mb-6">
+                        <i class="fa-solid fa-user-gear"></i>
+                    </div>
+                    <h4 class="text-xl font-bold mb-3">從助理做起</h4>
+                    <p class="text-slate-300">進入編劇團隊擔任助手，協助分場或台詞填寫。但待遇絕對不好，甚至沒有薪資，屬於標準的免洗角色，有苦勞，但功勞絕對不會給你。</p>
+                </div>
+                <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700">
+                    <div class="w-16 h-16 bg-purple-500/20 text-purple-400 rounded-full flex items-center justify-center text-2xl mb-6">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </div>
+                    <h4 class="text-xl font-bold mb-3">自學投稿</h4>
+                    <p class="text-slate-300">累積個人作品集，直接應徵或投稿。核心是多寫，有作品才有辦法投稿，至於中不中就另外一件事了。</p>
+                </div>
+            </div>
+
+            <div class="mt-12 p-8 bg-amber-900/30 border border-amber-600/30 rounded-2xl text-center">
+                <p class="text-2xl font-bold text-amber-400 mb-2">好的人脈可能比好的作品重要</p>
+                <p class="text-amber-200">這種情況在傳統戲曲界更為明顯</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 模組 3：劇本的種類 -->
+    <section id="types" class="py-24 px-4 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <span class="text-teal-600 font-bold tracking-widest uppercase text-sm mb-4 block">Section 03</span>
+                <h2 class="text-4xl font-black mb-4">劇本的種類</h2>
+                <p class="text-slate-500 max-w-2xl mx-auto">通常根據應用媒介、題材風格、創作性質或功能結構來劃分</p>
+            </div>
+
+            <!-- 分類標籤頁面 -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-12">
+                <button onclick="showCategory('medium')" class="cat-btn p-4 rounded-xl font-bold border-2 border-slate-100 hover:border-teal-500 transition-all step-active" id="btn-medium">
+                    <i class="fa-solid fa-display mr-2"></i> 應用媒介
+                </button>
+                <button onclick="showCategory('style')" class="cat-btn p-4 rounded-xl font-bold border-2 border-slate-100 hover:border-teal-500 transition-all" id="btn-style">
+                    <i class="fa-solid fa-masks-theater mr-2"></i> 題材風格
+                </button>
+                <button onclick="showCategory('nature')" class="cat-btn p-4 rounded-xl font-bold border-2 border-slate-100 hover:border-teal-500 transition-all" id="btn-nature">
+                    <i class="fa-solid fa-dna mr-2"></i> 創作性質
+                </button>
+                <button onclick="showCategory('structure')" class="cat-btn p-4 rounded-xl font-bold border-2 border-slate-100 hover:border-teal-500 transition-all" id="btn-structure">
+                    <i class="fa-solid fa-puzzle-piece mr-2"></i> 功能結構
+                </button>
+            </div>
+
+            <!-- 應用媒介內容 -->
+            <div id="cat-content-medium" class="cat-pane animate-fade-in">
+                <p class="text-center text-slate-500 mb-8">這是最常見的分類方式，決定了劇本的書寫格式與預定呈現場所。不同用途的劇本有不同的寫作模式</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="text-teal-600 text-4xl mb-4"><i class="fa-solid fa-masks-theater"></i></div>
+                                <h4 class="text-2xl font-bold mb-2">舞臺劇本</h4>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="px-6">專為劇場表演編寫，強調台詞與演員行動。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="text-teal-600 text-4xl mb-4"><i class="fa-solid fa-film"></i></div>
+                                <h4 class="text-2xl font-bold mb-2">電影劇本</h4>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="px-6">專為電影拍攝設計，包含場景描述、鏡頭動作與對白。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="text-teal-600 text-4xl mb-4"><i class="fa-solid fa-tv"></i></div>
+                                <h4 class="text-2xl font-bold mb-2">電視劇本</h4>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="px-6">專為電視媒介編寫，常分為單元劇或長篇連續劇。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="text-teal-600 text-4xl mb-4"><i class="fa-solid fa-music"></i></div>
+                                <h4 class="text-2xl font-bold mb-2">戲曲劇本</h4>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="px-6">如京劇、粵劇、歌仔戲等，結合唱腔、唸白與武打動作。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="text-teal-600 text-4xl mb-4"><i class="fa-solid fa-radio"></i></div>
+                                <h4 class="text-2xl font-bold mb-2">廣播劇本</h4>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="px-6">僅依賴聲音、對話與音效來傳達劇情。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="text-teal-600 text-4xl mb-4"><i class="fa-solid fa-bullhorn"></i></div>
+                                <h4 class="text-2xl font-bold mb-2">廣告劇本</h4>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="px-6">通過文字形式將創意概念轉化為具體場景、角色和情節。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="text-teal-600 text-4xl mb-4"><i class="fa-solid fa-clapperboard"></i></div>
+                                <h4 class="text-2xl font-bold mb-2">動畫劇本</h4>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="px-6">專為動畫製作編寫，強調動作的誇張與空間設計。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="text-teal-600 text-4xl mb-4"><i class="fa-solid fa-gamepad"></i></div>
+                                <h4 class="text-2xl font-bold mb-2">遊戲劇本</h4>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="px-6">包含分支劇情，以玩家互動為核心。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 題材風格內容【已修改為翻轉卡片形式】 -->
+            <div id="cat-content-style" class="cat-pane hidden animate-fade-in">
+                <p class="text-center text-slate-500 mb-8">透過故事帶出特定的「主旨信念」(如愛情、親情、權力等)，並透過獨特的角色設定和具體的事件來呈現劇本主題。劇本風格取決於受眾(市場)與內容</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="text-teal-600 text-4xl mb-4"><i class="fa-solid fa-user-heart"></i></div>
+                                <h4 class="text-2xl font-bold mb-2">劇情</h4>
+                                <p class="text-sm opacity-60">Drama</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="px-6">專注人物內心與複雜的人際關係，刻畫深層的人性與情感。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="text-teal-600 text-4xl mb-4"><i class="fa-solid fa-face-laugh-beam"></i></div>
+                                <h4 class="text-2xl font-bold mb-2">喜劇</h4>
+                                <p class="text-sm opacity-60">Comedy</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="px-6">搞笑、幽默、荒謬，透過橋段與台詞製造笑點，意在愉悅觀眾。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="text-teal-600 text-4xl mb-4"><i class="fa-solid fa-heart"></i></div>
+                                <h4 class="text-2xl font-bold mb-2">愛情</h4>
+                                <p class="text-sm opacity-60">Romance</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="px-6">強調男女主角之間的愛情故事，描繪相遇、相戀與情感拉扯。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="text-teal-600 text-4xl mb-4"><i class="fa-solid fa-rocket"></i></div>
+                                <h4 class="text-2xl font-bold mb-2">科幻</h4>
+                                <p class="text-sm opacity-60">Science Fiction</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="px-6">基於科技、未來、虛構世界的假設，探討科技對人性與社會的影響。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="text-teal-600 text-4xl mb-4"><i class="fa-solid fa-wand-sparkles"></i></div>
+                                <h4 class="text-2xl font-bold mb-2">奇幻</h4>
+                                <p class="text-sm opacity-60">Fantasy</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="px-6">包含魔法、異世界、非現實元素，建構脫離現實的架空世界觀。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="text-teal-600 text-4xl mb-4"><i class="fa-solid fa-magnifying-glass"></i></div>
+                                <h4 class="text-2xl font-bold mb-2">懸疑/推理</h4>
+                                <p class="text-sm opacity-60">Mystery/Thriller</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="px-6">揭發內幕、破解謎題，透過線索鋪陳製造懸念與反轉。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="text-teal-600 text-4xl mb-4"><i class="fa-solid fa-ghost"></i></div>
+                                <h4 class="text-2xl font-bold mb-2">恐怖/驚悚</h4>
+                                <p class="text-sm opacity-60">Horror/Thriller</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="px-6">追求恐懼感與刺激感，透過氛圍營造與情節設計觸發觀眾的緊張情緒。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="text-teal-600 text-4xl mb-4"><i class="fa-solid fa-person-running"></i></div>
+                                <h4 class="text-2xl font-bold mb-2">動作/冒險</h4>
+                                <p class="text-sm opacity-60">Action/Adventure</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="px-6">強調高強度的動作場面與追逐，以主角的探險與挑戰為核心主線。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="text-teal-600 text-4xl mb-4"><i class="fa-solid fa-landmark"></i></div>
+                                <h4 class="text-2xl font-bold mb-2">歷史/古裝</h4>
+                                <p class="text-sm opacity-60">Historical/Period</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <p class="px-6">以特定歷史時期為背景，還原時代氛圍，講述過去的人物與事件。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 創作性質內容 -->
+            <div id="cat-content-nature" class="cat-pane hidden animate-fade-in">
+                <p class="text-center text-slate-500 mb-8">反映劇本的來源與取材</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-teal-50 p-8 rounded-2xl text-center">
+                        <div class="text-5xl text-teal-600 mb-6"><i class="fa-solid fa-seedling"></i></div>
+                        <h4 class="text-2xl font-bold mb-4">自發性劇本</h4>
+                        <p class="text-slate-700 mb-2">(Spec Script)</p>
+                        <p class="text-slate-600">編劇自發創作，而非受人委託，旨在尋求出售或製作機會。</p>
+                    </div>
+                    <div class="bg-pink-50 p-8 rounded-2xl text-center">
+                        <div class="text-5xl text-pink-600 mb-6"><i class="fa-solid fa-briefcase"></i></div>
+                        <h4 class="text-2xl font-bold mb-4">委託劇本</h4>
+                        <p class="text-slate-700 mb-2">(Commissioned Script)</p>
+                        <p class="text-slate-600">由製作公司或資方出資，指定題材或IP 進行開發。</p>
+                    </div>
+                    <div class="bg-amber-50 p-8 rounded-2xl text-center">
+                        <div class="text-5xl text-amber-600 mb-6"><i class="fa-solid fa-copy"></i></div>
+                        <h4 class="text-2xl font-bold mb-4">改編劇本</h4>
+                        <p class="text-slate-700 mb-2">(Adapted Script)</p>
+                        <p class="text-slate-600">根據小說、新聞事件或漫畫等現有作品改編而成。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 功能結構內容 -->
+            <div id="cat-content-structure" class="cat-pane hidden animate-fade-in">
+                <p class="text-center text-slate-500 mb-8">不同的寫作格式、不同的用途、不同的效果。劇本寫作是文學創作中最複雜的一類，因為牽扯的地方很多</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm">
+                        <h4 class="text-xl font-bold mb-4 text-teal-700">文學劇本</h4>
+                        <p class="text-slate-600">側重故事內容、台詞與人物心理，可供閱讀。</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm">
+                        <h4 class="text-xl font-bold mb-4 text-teal-700">分鏡(拍攝)劇本</h4>
+                        <p class="text-slate-600">(Shooting Script) 導演與攝影師使用，包含詳細的鏡頭語言、景別、運鏡指示。</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm">
+                        <h4 class="text-xl font-bold mb-4 text-teal-700">多幕劇</h4>
+                        <p class="text-slate-600">規模較大，分多個幕(Act) 與場(Scene) 構成。</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm">
+                        <h4 class="text-xl font-bold mb-4 text-teal-700">獨幕劇</h4>
+                        <p class="text-slate-600">劇情集中在一個幕內完成，節奏緊湊。(如脫口秀)</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm">
+                        <h4 class="text-xl font-bold mb-4 text-teal-700">短劇(小品)</h4>
+                        <p class="text-slate-600">極短篇幅，通常只有一個主要情節或笑點，中國大陸常見。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 模組 4：劇本寫作的特點與核心原則 -->
+    <section id="writing" class="py-24 px-4 bg-slate-100">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <span class="text-teal-600 font-bold tracking-widest uppercase text-sm mb-4 block">Section 04</span>
+                <h2 class="text-4xl font-black mb-4">劇本寫作的特點</h2>
+                <p class="text-slate-500 max-w-2xl mx-auto">要求以最少字數精準傳達情境，需在「合理」中尋找「意外」的轉折</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
+                <div>
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-10 h-10 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm">1</span>
+                        透過動作與對白說故事
+                    </h3>
+                    <p class="text-slate-700 leading-relaxed mb-4">
+                        強調視覺化呈現、戲劇性衝突、結構緊湊，以及 <strong>「Show, Don't Tell」(演出來，不要說出來)</strong> 的原則。劇本通常僅包含場景、時間、動作描寫及台詞，直接為影像或舞台呈現服務。
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-10 h-10 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm">2</span>
+                        視覺化與動作導向
+                    </h3>
+                    <p class="text-slate-700 leading-relaxed mb-4">
+                        劇本必須寫「看得到」的影像和「聽得到」的聲音。動作與畫面表現勝過長篇的心理描寫。
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-10 h-10 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm">3</span>
+                        戲劇性衝突(Conflict)
+                    </h3>
+                    <p class="text-slate-700 leading-relaxed mb-4">
+                        故事由衝突推動，包含人物之間的對峙及自身價值觀的衝突。
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-10 h-10 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm">4</span>
+                        演出來，不要說出來
+                    </h3>
+                    <p class="text-slate-700 leading-relaxed mb-4">
+                        <strong>(Show, Don't Tell)</strong> 透過角色具體行動和情境反應來表現感受，避免依賴對白交代情節。
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-10 h-10 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm">5</span>
+                        結構緊湊與三幕式
+                    </h3>
+                    <p class="text-slate-700 leading-relaxed mb-4">
+                        遵循開端(起)、衝突(承)、轉折(轉)、高潮、結局(合) 的戲劇節奏，講究簡潔與高效率的情節推進。
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-10 h-10 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm">6</span>
+                        兩面性場景
+                    </h3>
+                    <p class="text-slate-700 leading-relaxed mb-4">
+                        好的場景常有表面和深層兩層含義，不直說心聲，增加故事趣味性。
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+                <h3 class="text-2xl font-bold mb-6 text-center">格式標準化</h3>
+                <p class="text-center text-slate-500 mb-8">由場景標題、動作描寫、角色名稱、台詞和舞台提示(括號內動作/語氣)組成，清晰規範。也是影視工作產業化的重要象徵。</p>
+                
+                <div class="script-sample p-10 shadow-xl rounded-sm border-t-4 border-slate-800 relative">
+                    <div class="absolute -left-32 top-10 hidden xl:block w-28 text-right text-xs text-pink-600 font-bold space-y-16">
+                        <div>場景標題<br>(地點/時間)</div>
+                        <div>動作描寫<br>(人物/動態)</div>
+                        <div>角色名稱</div>
+                        <div>舞台提示</div>
+                        <div>台詞<br>(台詞內容)</div>
+                    </div>
+    
+                    <div class="mb-8 font-bold">1. 內景。客廳。晚上</div>
+                    
+                    <div class="mb-6">
+                        客廳內燈光昏暗。書桌上放著一台發光的筆記型電腦。小明坐在桌前，手指在鍵盤上瘋狂敲擊。他汗流浹背，眼神充滿血絲。
+                    </div>
+    
+                    <div class="text-center w-2/3 mx-auto">
+                        <div class="font-bold mb-1">小明</div>
+                        <div class="mb-6 italic text-sm">(低聲地咒罵)</div>
+                        <div class="mb-8">
+                            可惡...為什麼這個 Bug 就是修不好？我已經上了一整天的課，我現在只想睡覺！
+                        </div>
+                    </div>
+    
+                    <div class="mb-6">
+                        小明憤怒地將滑鼠摔在桌上，椅子發出刺耳的摩擦聲。他走到窗邊，拉開窗簾。
+                    </div>
+                    
+                    <div class="text-right text-sm font-bold text-slate-400 mt-10 tracking-widest uppercase">
+                        CUT TO:
+                    </div>
+                </div>
+
+                <div class="mt-8 bg-blue-50 p-6 rounded-xl border-l-4 border-blue-500">
+                    <h4 class="font-bold text-blue-900 mb-2">💡 專業提示</h4>
+                    <p class="text-blue-800 text-sm">
+                        <strong>視覺化寫作：</strong> 不要寫「小明感到很憤怒」，要寫「小明憤怒地將滑鼠摔在桌上」。讓觀眾透過動作「看見」情緒，這就是編劇的核心——<strong>Show, Don't Tell</strong>。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 模組 5：實戰練習 -->
+    <section id="exercise" class="py-24 px-4">
+        <div class="max-w-3xl mx-auto text-center">
+            <div class="inline-block px-4 py-1 bg-pink-100 text-pink-600 rounded-full text-xs font-black mb-4 uppercase">Workshop</div>
+            <h2 class="text-4xl font-black mb-6">牛刀小試練習題</h2>
+            <p class="text-slate-500 mb-4">主題：上了一整天的課，回到家之後的你<br>請運用剛剛學到的格式與觀念，描繪角色的心理、生理狀態，轉換成對白與動作</p>
+            <!-- 新增的加分題提示文字 -->
+            <p class="text-teal-700 font-bold mb-12">有嘗試寫的同學請把匯出的檔案繳交至課輔系統作業區，算加分題。</p>
+            
+            <form class="bg-white p-8 rounded-3xl shadow-lg border border-slate-100 text-left" onsubmit="handlePractice(event)">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div>
+                        <label class="block font-bold mb-2">1. 場景標題</label>
+                        <input type="text" id="sceneTitle" placeholder="例如：內景。租屋處客廳。深夜" required class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 focus:ring-2 focus:ring-teal-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold mb-2">2. 核心情緒</label>
+                        <select id="conflictPoint" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 focus:ring-2 focus:ring-teal-500 outline-none">
+                            <option>疲憊崩潰</option>
+                            <option>滿腹委屈</option>
+                            <option>無力放空</option>
+                            <option>憤怒不滿</option>
+                            <option>放鬆解脫</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mb-8">
+                    <label class="block font-bold mb-2">3. 劇本內容撰寫 (請包含動作與對白)</label>
+                    <textarea id="scriptContent" rows="10" placeholder="範例：&#10;你推開家門，將沉重的書包甩在沙發上，癱軟在地。&#10;你：(長長嘆了一口氣，沙啞地自言自語)&#10;終於到家了...這一整天的課，簡直要了我的命。" required class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 focus:ring-2 focus:ring-teal-500 outline-none font-mono"></textarea>
+                </div>
+                
+                <!-- 匯出按鈕 -->
+                <button type="button" onclick="exportAsText()" class="export-btn">
+                    <i class="fa-solid fa-file-text"></i> 匯出劇本檔案
+                </button>
+                
+                <!-- 成功提示 -->
+                <div id="feedback" class="hidden mt-6 p-4 bg-green-100 text-green-700 rounded-xl font-bold animate-bounce">
+                    🎉 檔案已成功匯出！記得好故事是改出來的！
+                </div>
+                
+                <!-- 錯誤提示 -->
+                <div id="errorFeedback" class="error-feedback">
+                    ❌ 匯出失敗！請檢查表單內容是否填寫完整。
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <footer class="bg-white border-t border-slate-200 py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="text-2xl font-black text-teal-700 mb-4 italic">The End.</div>
+            <p class="text-slate-400 text-sm">© 2026 編劇概談專業互動學習模組 | 完整課程內容補充</p>
+        </div>
+    </footer>
+
+    <script>
+        // 分類標籤切換功能
+        function showCategory(cat) {
+            document.querySelectorAll('.cat-pane').forEach(el => el.classList.add('hidden'));
+            document.getElementById('cat-content-' + cat).classList.remove('hidden');
+            
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('step-active'));
+            document.getElementById('btn-' + cat).classList.add('step-active');
+        }
+
+        // 劇本檔案匯出功能
+        function exportAsText() {
+            // 清空提示訊息
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('errorFeedback').style.display = 'none';
+            
+            // 取得表單內容
+            const sceneTitle = document.getElementById('sceneTitle').value.trim();
+            const conflictPoint = document.getElementById('conflictPoint').value;
+            const scriptContent = document.getElementById('scriptContent').value.trim();
+            
+            // 驗證必填欄位
+            if (!sceneTitle || !scriptContent) {
+                document.getElementById('errorFeedback').style.display = 'block';
+                return;
+            }
+            
+            // 組合完整劇本內容
+            const content = `編劇練習劇本
+場景標題：${sceneTitle}
+核心情緒：${conflictPoint}
+匯出時間：${new Date().toLocaleString('zh-TW')}
+
+---
+
+${scriptContent}
+
+---
+本劇本使用「編劇概談」學習模組創作
+`;
+            
+            // 建立文字檔並觸發下載
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const fileName = `編劇練習_${sceneTitle.replace(/[^\w]/g, '_')}.txt`;
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(link.href);
+            
+            // 顯示成功提示
+            document.getElementById('feedback').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('feedback').classList.add('hidden');
+            }, 5000);
+        }
+
+        // 表單提交預設處理
+        function handlePractice(e) {
+            e.preventDefault();
+            exportAsText();
+        }
+
+        // 滑動導覽列效果
+        window.addEventListener('scroll', function() {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 50) {
+                nav.classList.add('bg-white', 'shadow-md');
+                nav.classList.remove('bg-white/80');
+            } else {
+                nav.classList.remove('shadow-md');
+                nav.classList.add('bg-white/80');
+            }
+        });
+    </script>
+</body>
+</html>
